@@ -4171,4 +4171,19 @@ body.ks-lock>*:not(#ksOv):not(dialog):not(.ks-toast) *{animation-play-state:paus
 #packages .package-card.web-package .package-front .package-price{margin-top:14px!important}
 }
 </style>
+<script id="ks-pkg-fit">(function(){
+/* safety net: on phones, never let a package tile be shorter than its tallest face, whatever the browser does with the layout */
+var mq=window.matchMedia('(max-width:620px)'),raf=0;
+function run(){raf=0;var cs=document.querySelectorAll('#packages .package-grid>.package-card');
+ cs.forEach(function(c){c.style.removeProperty('min-height')});
+ cs.forEach(function(c){if(!mq.matches)return;var need=0;
+  c.querySelectorAll('.package-face').forEach(function(f){need=Math.max(need,f.scrollHeight)});
+  if(need>c.offsetHeight)c.style.setProperty('min-height',Math.ceil(need)+'px','important')})}
+function go(){if(!raf)raf=requestAnimationFrame(run)}
+var g=document.querySelector('#packages .package-grid');if(!g)return;
+window.addEventListener('resize',go);window.addEventListener('load',go);
+if(window.MutationObserver)new MutationObserver(go).observe(g,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+setTimeout(go,300);setTimeout(go,1500);go();
+})();</script>
 </body></html>
