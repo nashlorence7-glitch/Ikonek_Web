@@ -3431,8 +3431,9 @@ var stage=document.getElementById('ksStage'),sheet=document.getElementById('ksSh
 var phHome={p:ph.parentNode,n:ph.nextSibling},wHome={p:W.parentNode,n:W.nextSibling};
 var btn=document.createElement('button');btn.type='button';btn.className='ks-openbtn';btn.innerHTML='Customize my profile';
 phHome.p.appendChild(btn);
-function fit(){if(!ov.classList.contains('on'))return;var r=stage.getBoundingClientRect(),w=ph.offsetWidth,h=ph.offsetHeight||626;
- var s=Math.min(1,(r.height-12)/h,(r.width-16)/w);ph.style.transform='translateX(-50%) scale('+Math.max(.3,s)+')'}
+var fitRaf=0;
+function fit(){if(fitRaf)return;fitRaf=requestAnimationFrame(function(){fitRaf=0;if(!ov.classList.contains('on'))return;var r=stage.getBoundingClientRect(),w=ph.offsetWidth,h=ph.offsetHeight||626;
+ var s=Math.min(1,(r.height-12)/h,(r.width-16)/w),t='translateX(-50%) scale('+Math.max(.3,Math.round(s*1000)/1000)+')';if(ph.style.transform!==t)ph.style.transform=t})}
 function open(){if(!mq.matches)return;stage.appendChild(ph);sheet.appendChild(W);W.classList.add('ks-in');ov.classList.add('on');document.body.classList.add('ks-lock');sheet.classList.remove('min');setTimeout(fit,30)}
 function close(){if(!ov.classList.contains('on'))return;ov.classList.remove('on');document.body.classList.remove('ks-lock');W.classList.remove('ks-in');ph.style.transform='';
  phHome.p.insertBefore(ph,phHome.n&&phHome.n.parentNode===phHome.p?phHome.n:btn);wHome.p.insertBefore(W,wHome.n&&wHome.n.parentNode===wHome.p?wHome.n:null)}
@@ -4128,4 +4129,15 @@ if(pg)pg.addEventListener('click',function(e){var it=e.target.closest('.tpg-item
 addEventListener('keydown',function(e){if(e.key==='Escape'&&!ed.hidden){e.stopImmediatePropagation();closeEd()}},true);
 })();
 </script>
+<style id="ks-gpu-fix">
+/* Mobile editor flicker fix: many nested backdrop-filters inside a scaled, moving preview layer
+   made Android Chrome drop and misplace tiles. Use solid backgrounds there instead. */
+#ksOv,#ksOv *,#ksOv *::before,#ksOv *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#ksOv .ks-sheet{background:#0a111b!important}
+#ksOv .ks-grip{background:rgba(6,12,20,.92)!important}
+#ksOv .ks-bar button{background:#1a2736!important}
+#ksOv .ks-stage .ks-ph{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* the page behind the overlay is hidden, so stop its animations from forcing repaints */
+body.ks-lock>*:not(#ksOv):not(dialog):not(.ks-toast) *{animation-play-state:paused!important}
+</style>
 </body></html>
